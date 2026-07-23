@@ -78,10 +78,10 @@ struct ContentView: View {
     @AppStorage("windowPinned") private var isPinned = false
     @State private var dropTargeted = false
     @State private var didConfigureWindow = false
-    @State private var pointerInside = false
+    @State private var toolbarHovered = false
     @State private var shellWidth: CGFloat = 300
 
-    private var showControls: Bool { pointerInside || !client.isConnected }
+    private var showControls: Bool { toolbarHovered || !client.isConnected }
     private var shellRadius: CGFloat { shellWidth * client.phoneCornerRatio }
 
     var body: some View {
@@ -125,13 +125,8 @@ struct ContentView: View {
             }
 
             controlToolbar
-                .opacity(showControls ? 1 : 0)
-                .offset(y: -8)
-                .allowsHitTesting(showControls)
-                .animation(.easeOut(duration: 0.16), value: showControls)
         }
         .contentShape(RoundedRectangle(cornerRadius: shellRadius, style: .continuous))
-        .onHover { pointerInside = $0 }
     }
 
     private func mirror(radius: CGFloat) -> some View {
@@ -168,21 +163,33 @@ struct ContentView: View {
     }
 
     private var controlToolbar: some View {
-        VStack {
-            HStack(spacing: 5) {
-                statusDot
-                toolbarButton("chevron.backward", help: "返回") { client.goBack() }
-                toolbarButton("house.fill", help: "主界面") { client.goHome() }
-                toolbarButton("rectangle.stack.fill", help: "多任务") { client.showRecents() }
-                toolbarButton(isPinned ? "pin.fill" : "pin", help: isPinned ? "取消置顶" : "置顶") { isPinned.toggle() }
+        VStack(spacing: 0) {
+            ZStack(alignment: .top) {
+                // 工具条隐藏时仍保留一块顶部中央的透明感应区；普通画面区域不再触发显示。
+                Color.clear
+                    .contentShape(Rectangle())
+
+                HStack(spacing: 5) {
+                    statusDot
+                    toolbarButton("chevron.backward", help: "返回") { client.goBack() }
+                    toolbarButton("house.fill", help: "主界面") { client.goHome() }
+                    toolbarButton("rectangle.stack.fill", help: "多任务") { client.showRecents() }
+                    toolbarButton(isPinned ? "pin.fill" : "pin", help: isPinned ? "取消置顶" : "置顶") { isPinned.toggle() }
+                }
+                .padding(5)
+                .background(.ultraThinMaterial, in: Capsule())
+                .overlay { Capsule().stroke(.white.opacity(0.30), lineWidth: 0.7) }
+                .background(WindowDragArea().clipShape(Capsule()))
+                .opacity(showControls ? 1 : 0)
+                .allowsHitTesting(showControls)
+                .animation(.easeOut(duration: 0.16), value: showControls)
             }
-            .padding(5)
-            .background(.ultraThinMaterial, in: Capsule())
-            .overlay { Capsule().stroke(.white.opacity(0.30), lineWidth: 0.7) }
-            .background(WindowDragArea().clipShape(Capsule()))
+            .frame(width: 190, height: 46, alignment: .top)
+            .onHover { toolbarHovered = $0 }
+
             Spacer()
         }
-        .padding(.top, 9)
+        .padding(.top, 1)
     }
 
     private var statusDot: some View {
