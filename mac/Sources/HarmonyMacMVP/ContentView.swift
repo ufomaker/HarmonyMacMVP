@@ -81,7 +81,7 @@ struct ContentView: View {
     @State private var toolbarHovered = false
     @State private var shellWidth: CGFloat = 300
 
-    private var showControls: Bool { toolbarHovered || !client.isConnected }
+    private var showControls: Bool { toolbarHovered }
     private var shellRadius: CGFloat { shellWidth * client.phoneCornerRatio }
 
     var body: some View {
