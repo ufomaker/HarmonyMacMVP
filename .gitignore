@@ -1,0 +1,38 @@
+.DS_Store
+*.log
+*.swp
+*.tmp
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# macOS / SwiftPM
+mac/.build/
+mac/dist/
+
+# Android / Gradle
+android-companion/.gradle/
+android-companion/local.properties
+android-companion/**/build/
+*.apk
+
+# HarmonyOS / DevEco
+phone/.hvigor/
+phone/.idea/
+phone/oh_modules/
+phone/local.properties
+phone/**/build/
+phone/**/.cxx/
+phone/**/.preview/
+phone/**/*.hap
+phone/pic*.jpg
+
+# Signing material
+*.p12
+*.p7b
+*.cer
+*.pem
+*.key
+*.mobileprovision
